@@ -70,9 +70,9 @@ class Session {
             number = parseInt(id, 10);
         }
 
-        let isODD = (number % 2 === 0);
-        ///the user with even id number will get high Ogen
-        if (isODD) {
+        let isEven = (number % 2 === 0);
+        ///the user with even id number will get low Ogen (ogenLow), odd id will get high Ogen (ogenHigh)
+        if (isEven) {
             this.group = "ogenLow"
         } else {
             this.group = "ogenHigh";

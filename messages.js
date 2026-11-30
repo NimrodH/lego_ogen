@@ -386,6 +386,10 @@ class Messages {
                 this.showEditID();
                 break;
             case "editID":
+                if (!this.isValidID(this.advancedTexture.getControlByName("id").text)) {
+                    this.showInvalidID();///stay on this screen so the user can fix the ID
+                    break;
+                }
                 let id = this.doneEditID();
                 if (id == "record") {
                     this.showModel2record();
@@ -511,7 +515,10 @@ class Messages {
         inputTextArea.top = "-120px";
         inputTextArea.height = "70px";
         inputTextArea.width = "200px";
-        inputTextArea.onTextChangedObservable.add(() => this.nextButton.isEnabled = true);
+        inputTextArea.onTextChangedObservable.add(() => {
+            this.nextButton.isEnabled = true;
+            this.hideInvalidID();
+        });
         this.advancedTexture.addControl(inputTextArea);
 
         const keyboard = new BABYLON.GUI.VirtualKeyboard("vkb");
@@ -524,7 +531,32 @@ class Messages {
         this.advancedTexture.addControl(keyboard);
     }
 
+    ///digits only, or one of the authoring modes (without session)
+    isValidID(theId) {
+        return /^[0-9]+$/.test(theId) || theId == "record" || theId == "takePics";
+    }
+
+    ///do not tell the user what a valid ID is
+    showInvalidID() {
+        this.hideInvalidID();
+        let invalidText = new BABYLON.GUI.TextBlock("invalidID", "המספר שהוזן שגוי. יש לנסות שוב");
+        invalidText.color = "yellow";
+        invalidText.fontSize = 40;
+        invalidText.top = "220px";
+        invalidText.height = "70px";
+        this.advancedTexture.addControl(invalidText);
+    }
+
+    hideInvalidID() {
+        let invalidText = this.advancedTexture.getControlByName("invalidID");
+        if (invalidText) {
+            this.advancedTexture.removeControl(invalidText);
+            invalidText.dispose();
+        }
+    }
+
     doneEditID() {
+        this.hideInvalidID();
         let idInputfield = this.advancedTexture.getControlByName("id");
         let theId = idInputfield.text;
         //console.log("theId: " + theId);
