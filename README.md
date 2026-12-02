@@ -45,3 +45,49 @@ Participants are told that the bonus follows the time they chose, even if they f
 | `takePics` | Prepare step pictures (researchers only, needs a physical keyboard). Currently not working |
 
 Test runs also write to the live database. `record` and `takePics` are case-sensitive.
+
+## Backend: AWS Lambda and DynamoDB
+
+Everything runs in AWS region `us-east-1`. The client calls three endpoints, whose URLs are constants at the top of `lego1.js`. Each endpoint runs one Lambda function, and each function reads or writes one DynamoDB table. There is no separate test backend: test runs (`666`, `667`) and `record` use the same tables as real participants.
+
+| Client constant | Endpoint | Lambda function | DynamoDB table | Used for |
+|---|---|---|---|---|
+| `usersURL` | API Gateway REST API `logorest` (`9ewp86ps3e`), stage `development`, `POST /users` | `lego_users_data` (Node.js) | `lego_users` | Action log: one item per click or connect |
+| `coupleURL` | Lambda function URL (no auth, CORS) | `initUser` (Python) | `lego_couples` | One record per participant: group, part times, chosen time and bonus |
+| `tableURL` | `logorest`, `GET /model` | `lego_api2db` (Node.js) | `lego_recordModel` | Load all recorded model steps when the scene starts |
+| `tableURL` | `logorest`, `POST /model` | `lego_recordModel` (Node.js) | `lego_recordModel` | Save a recorded model (`record` mode only) |
+
+The `/users` and `/model` routes use non-proxy Lambda integrations: the client sends the fields as URL query parameters (`postData`/`getData` in `index.html`), and API Gateway passes them to the function as the event. `coupleURL` gets a JSON body (`postDataFuncURL`). None of the POST helpers await `fetch`, so the client does not know whether a write succeeded.
+
+### Tables
+
+| Table | Partition key | Sort key | Content |
+|---|---|---|---|
+| `lego_users` | `user` (S) | `actionId` (S) | Action log. `user` is the participant ID followed by the part (for example `831examB`); `actionId` is a running number per session. Other attributes: `ActionType`, `ActionDetails`, `block`, `group`, `part`, `model`, `step`, `time`. Written by `saveUserAction` in `students.js` |
+| `lego_couples` | `ID` (S) | `startAutoColor` (S) | Participant record. `startAutoColor` is always `"NO"` in this experiment (other values are from an earlier one). Other attributes: `group`, `part1Time`, `part2Time`, `selectedTime`, `selectedBonus` |
+| `lego_recordModel` | `step` (S) | `modelName` (S) | Model recipes: per block, `type`, `color`, `srcPoint`, `destBlock`, `destPoint`, `rotation`. Read once at start-up with `myStep=ALL` |
+
+The name `lego_couples` comes from an earlier version of the experiment, in which participants worked in pairs.
+
+### What `initUser` does
+
+The function URL takes a JSON body with `action`, `userId` and optionally `startAutoColor` (default `"NO"`):
+
+- `action: "initUser"` (from `Session.initUser`) puts a new item with `ID`, `startAutoColor` and `group`. **It overwrites any existing item with the same ID**, which is why each ID must be used only once.
+- Any other `action` updates the existing item, setting every other body field as an attribute. The client uses `update1Time` (`part1Time`), `update2Time` (`part2Time`) and `autoColorClick` (`selectedTime`, `selectedBonus`, sent when the participant confirms the time and bonus). The `action` value itself is not stored.
+
+### Lambda sources in this repository
+
+The folder `server's lambdas/` holds copies of Lambda sources. They are not deployed by pushing; changes must be made in the AWS console (or deployed separately). The deployed code may differ from these copies.
+
+| File | Deployed function | Status |
+|---|---|---|
+| `init_user.py` | `initUser` | In use (`coupleURL`) |
+| `lego_user_data.mjs` | `lego_users_data` | In use (`POST /users`) |
+| `lego_API2DB.js` | `lego_api2db` | In use (`GET /model`) |
+| `lego_recordModel.mjs` | `lego_recordModel` | In use (`POST /model`) |
+| `lego_users.mjs` | `lego_users` | Not connected to any route; same purpose as `lego_users_data` |
+| `lego_getCouple.py` | `lego_getCouple` | Not called by this client (`GET /couple` on `logorest`, reads `lego_couples`) |
+| `lego_update_time.mjs`, `lego_send_message.*`, `lego_connect.mjs`, `lego_disconnect.py`, `lego_reConnect.py`, `lego_ping.py` | `lego_update_time`, `lego_send_message`, `logo_connect`, `lego_disconnect`, `lego_reConnect`, `lego_ping` | From the earlier pairs version, which used the WebSocket API `lego_Couples` (`8j2tm9v9f1`). Not called by this client |
+
+The AWS account also holds tables and functions of other projects (`cs_*`, `CSTP*` and others) and older lego tables (`lego_user_results`, `modelStep`, `modelStagesTable`). This experiment does not use them.
