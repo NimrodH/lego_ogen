@@ -769,7 +769,7 @@ function flipY() {
 ///defign and highlite the conection sphere
 function doClickConnection(event) {
     if (connectionInProcess) {
-        currentSession.doFbMessage("לא ניתן להקליק עד שיושלם חיבור האבן הקודמת", null);
+        currentSession.doFbMessage(t("waitForConnect"), null);
         return;
     }
     if (event.source.parent.metadata && event.source.parent.metadata.inModel) {
@@ -778,7 +778,7 @@ function doClickConnection(event) {
             let delButton = (near.children).filter(b => b.name == "delete")[0];
             if (delButton.isVisible && allowReport) {
                 console.log("we can't allow to change model [in doModelConnection] when need to delete");
-                currentSession.doFbMessage("יש למחוק קודם את האבן השגויה", null);
+                currentSession.doFbMessage(t("deleteWrongFirst"), null);
                 return;
             }
         }

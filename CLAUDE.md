@@ -4,7 +4,7 @@ Guidance for Claude Code when working in this repository.
 
 ## What this is
 
-A WebXR (VR headset) psychology experiment. Participants build four LEGO-like models in a Babylon.js scene by following pictures, then choose a target time and bonus for the second half. The "ogen" (עוגן, anchor) groups differ in the anchor shown when choosing. On-screen text is in Hebrew, with some English step messages.
+A WebXR (VR headset) psychology experiment. Participants build four LEGO-like models in a Babylon.js scene by following pictures, then choose a target time and bonus for the second half. The "ogen" (עוגן, anchor) groups differ in the anchor shown when choosing. On-screen text is in Hebrew by default (with some English step messages); `?lang=English` or `?lang=German` switches it.
 
 ## Git and deployment
 
@@ -23,11 +23,12 @@ No build step, package manager, linter or tests. Plain scripts share the global 
 
 ## Code map
 
-Script order matters: `lego1.js`, `students.js`, `messages.js`, then the inline script in `index.html`.
+Script order matters: `i18n.js`, `lego1.js`, `students.js`, `messages.js`, then the inline script in `index.html`.
 
 - `index.html`: scene setup, camera, block menu, XR, and HTTP helpers (`getData`, `postData`, `postDataFuncURL`).
 - `lego1.js`: shared globals, API URLs, models and blocks, connect/delete/rotate/color actions, worlds (skybox), near menu, recording and rebuilding models.
 - `students.js`: `Session` (group, step order, move validation, logging, part timing) and `saveUserAction`.
+- `i18n.js`: all UI phrases (`UI_TEXT` with `he`, `en`, `de`), `t(key, params)`, the `?lang=` parsing (`currentLang`), and `fitFontSize`/`shrinkFactor`, which shrink only translated text that is too wide.
 - `messages.js`: `Messages` (the green instruction screen and its state machine), `FbMessages` (one-line feedback with picture), `Timer`.
 - `textures/`: skyboxes, and step pictures named `<model><step>.JPG` (case matters on GitHub Pages).
 - `server's lambdas/`: copies of AWS Lambda sources, several unused or from earlier versions. Pushing does **not** deploy them. Quote the path in shells.
@@ -57,5 +58,6 @@ The POST helpers do not await `fetch`, so awaiting them does not mean the data w
 ## Conventions
 
 - Keep the plain-script style; do not add frameworks or a build step unless asked.
+- UI text goes through `t()`: add a new phrase to all three languages in `UI_TEXT`. The Hebrew entries are the original texts, byte for byte (`${" "}` keeps trailing spaces); do not reword them. Logged values (`CORRECT`, `WRONG: ...`, screen and part names) are not translated.
 - Save files as UTF-8 (Hebrew text) and leave the Hebrew wording, line breaks and spacing as they are unless asked: they position text on the VR screen.
 - The experiment flow and logged field names affect research data. Do not change them as part of a cleanup.

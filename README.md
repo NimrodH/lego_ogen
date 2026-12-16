@@ -5,6 +5,20 @@
 
 A Babylon.js WebXR experiment in which participants build LEGO-like models in VR.
 
+## Language
+
+The on-screen text is in Hebrew by default. Add the `lang` URL parameter to choose another language:
+
+| Language | Link |
+|---|---|
+| Hebrew (default) | https://nimrodh.github.io/lego_ogen/ or `?lang=Hebrew` |
+| English | https://nimrodh.github.io/lego_ogen/?lang=English |
+| German | https://nimrodh.github.io/lego_ogen/?lang=German |
+
+The value is not case-sensitive, and `he`, `en`, `de` and `Deutsch` also work. Any other value falls back to Hebrew. In English and German the bonus is shown in euros (same amounts), and a text that is too wide for its area is shown in a smaller font. The 3D button labels (`add`, `delete`, `red`, ...) stay in English in all languages. The language is not saved with the participant's data.
+
+All UI phrases are in `i18n.js` (`UI_TEXT`), one block per language.
+
 ## Participant IDs and groups
 
 A valid participant ID contains digits only (`0`-`9`), with no spaces, letters, minus sign or decimal point. There is no length limit. The last digit sets the group:
