@@ -36,7 +36,7 @@ Script order matters: `i18n.js`, `lego1.js`, `students.js`, `messages.js`, then 
 ## How it works
 
 - `Messages.screenDone()` switches on `currentScreen`; `show<Screen>()` enters a screen and `done<Screen>()` reads its input and cleans up.
-- Group comes from the ID in the `Session` constructor: even is `ogenLow`, odd is `ogenHigh`. Typing `record` or `takePics` as the ID enters an authoring mode. Groups A to E are from earlier experiments.
+- Group comes from the ID in the `Session` constructor: even is `ogenLow`, odd is `ogenHigh`. Typing `record` or `takePics` as the ID, with experiment ID `777` (`AUTHORING_EXPERIMENT_ID` in `messages.js`), enters an authoring mode. Groups A to E are from earlier experiments.
 - Models: M1 car, M2 chair, M3 dog, M4 man. `modelName` is "car"; `modelTitle` is "M1". M1 and M2 are in world W1, M3 and M4 in W2.
 - `Session.modelInConnectedStage` lists which model each correct step belongs to. At its halfway point (22 of 44) `endPart1` stops the build, the time/bonus screens run, and `initPart2()` continues the same list. `initExamA`/`initExamB` are from the earlier flow.
 - `initPart2()` calls `reportConnect()` with no argument and relies on the `endPart1` early return. It sets `part = "examB"` afterwards, so part 2 is logged as `examB`.

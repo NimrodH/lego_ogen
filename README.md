@@ -55,10 +55,10 @@ Participants are told that the bonus follows the time they chose, even if they f
 |---|---|
 | `666` | Test run in `ogenLow`: 6 steps in total (3 per part), and instructions can be skipped |
 | `667` | Test run in `ogenHigh`: same shortening as `666` |
-| `record` | Record a new model (researchers only, needs a physical keyboard). Saving writes to the live model table |
-| `takePics` | Prepare step pictures (researchers only, needs a physical keyboard). Currently not working |
+| `record` | Record a new model (researchers only, needs a physical keyboard). Works only with experiment ID `777`. Saving writes to the live model table |
+| `takePics` | Prepare step pictures (researchers only, needs a physical keyboard). Works only with experiment ID `777`. Currently not working |
 
-Test runs also write to the live database. `record` and `takePics` are case-sensitive.
+Test runs also write to the live database. `record` and `takePics` are case-sensitive, and with any experiment ID other than `777` they show the same error as an invalid ID.
 
 ## Backend: AWS Lambda and DynamoDB
 

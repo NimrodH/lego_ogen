@@ -4,6 +4,7 @@
 /// class FbMessages (one line of text in front)
 /// class Timer 
 var currentFbMessage = null;
+const AUTHORING_EXPERIMENT_ID = "777";///experiment ID that allows the record and takePics IDs
 
 class Messages {
 
@@ -493,9 +494,13 @@ class Messages {
         return /^[0-9]+$/.test(theId) || theId == "record" || theId == "takePics";
     }
 
-    ///the experiment ID is required (digits only) for a participant, not for the authoring modes
+    ///the experiment ID is required (digits only) for a participant;
+    ///the authoring modes (record, takePics) need the experiment ID 777
     isValidExperimentID(theId, experimentId) {
-        return theId == "record" || theId == "takePics" || /^[0-9]+$/.test(experimentId);
+        if (theId == "record" || theId == "takePics") {
+            return experimentId == AUTHORING_EXPERIMENT_ID;
+        }
+        return /^[0-9]+$/.test(experimentId);
     }
 
     ///do not tell the user what a valid ID is
