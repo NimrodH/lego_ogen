@@ -386,7 +386,9 @@ class Messages {
                 this.showEditID();
                 break;
             case "editID":
-                if (!this.isValidID(this.advancedTexture.getControlByName("id").text)) {
+                let typedId = this.advancedTexture.getControlByName("id").text;
+                let typedExperimentId = this.advancedTexture.getControlByName("experimentId").text;
+                if (!this.isValidID(typedId) || !this.isValidExperimentID(typedId, typedExperimentId)) {
                     this.showInvalidID();///stay on this screen so the user can fix the ID
                     break;
                 }
@@ -501,29 +503,20 @@ class Messages {
 
     showEditID() {
         this.currentScreen = "editID";
-        this.textField.text = "יש ללחוץ (להקליק) בתוך השדה השחור" + "\n" + "" + "\n" +
-            "לאחר שנפתחה המקלדת, יש להזין את " + "\n" +
-            "המספר שקיבלת ממנהל הניסוי " + "\n" + "" + "\n" +
+        this.textField.text = "יש ללחוץ (להקליק) בתוך כל אחד מהשדות השחורים" + "\n" +
+            "ולהזין בו את המספר שקיבלת ממנהל הניסוי" + "\n" + "" + "\n" +
             "לסיום לחצ/י המשך"
 
         this.nextButton.isEnabled = false;
 
-        let inputTextArea = new BABYLON.GUI.InputText('id', "");
-        inputTextArea.height = "40px";
-        inputTextArea.color = "white";
-        inputTextArea.fontSize = 48;
-        inputTextArea.top = "-120px";
-        inputTextArea.height = "70px";
-        inputTextArea.width = "200px";
-        inputTextArea.onTextChangedObservable.add(() => {
-            this.nextButton.isEnabled = true;
-            this.hideInvalidID();
-        });
-        this.advancedTexture.addControl(inputTextArea);
+        ///participant ID on the right (read first in Hebrew), experiment ID on the left
+        let inputTextArea = this.addIdInput("id", "מספר משתתף", "150px");
+        let experimentInput = this.addIdInput("experimentId", "מספר ניסוי", "-150px");
 
         const keyboard = new BABYLON.GUI.VirtualKeyboard("vkb");
         keyboard.addKeysRow(["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "\u2190"]);
         keyboard.connect(inputTextArea);
+        keyboard.connect(experimentInput);
         keyboard.top = "-10px";
         keyboard.scaleY = 2;
         keyboard.scaleX = 2;
@@ -531,9 +524,40 @@ class Messages {
         this.advancedTexture.addControl(keyboard);
     }
 
+    ///one number field of the editID screen, with its title above it
+    addIdInput(name, title, left) {
+        let label = new BABYLON.GUI.TextBlock(name + "Label", title);
+        label.color = "white";
+        label.fontSize = 30;
+        label.top = "-180px";
+        label.left = left;
+        label.height = "40px";
+        label.width = "240px";
+        this.advancedTexture.addControl(label);
+
+        let input = new BABYLON.GUI.InputText(name, "");
+        input.color = "white";
+        input.fontSize = 48;
+        input.top = "-120px";
+        input.left = left;
+        input.height = "70px";
+        input.width = "200px";
+        input.onTextChangedObservable.add(() => {
+            this.nextButton.isEnabled = true;
+            this.hideInvalidID();
+        });
+        this.advancedTexture.addControl(input);
+        return input;
+    }
+
     ///digits only, or one of the authoring modes (without session)
     isValidID(theId) {
         return /^[0-9]+$/.test(theId) || theId == "record" || theId == "takePics";
+    }
+
+    ///the experiment ID is required (digits only) for a participant, not for the authoring modes
+    isValidExperimentID(theId, experimentId) {
+        return theId == "record" || theId == "takePics" || /^[0-9]+$/.test(experimentId);
     }
 
     ///do not tell the user what a valid ID is
@@ -562,6 +586,15 @@ class Messages {
         //console.log("theId: " + theId);
         this.advancedTexture.removeControl(idInputfield);
         idInputfield.dispose();
+        let experimentInput = this.advancedTexture.getControlByName("experimentId");
+        let experimentId = experimentInput.text;
+        this.advancedTexture.removeControl(experimentInput);
+        experimentInput.dispose();
+        for (let labelName of ["idLabel", "experimentIdLabel"]) {
+            let label = this.advancedTexture.getControlByName(labelName);
+            this.advancedTexture.removeControl(label);
+            label.dispose();
+        }
         let idKeyboard = this.advancedTexture.getControlByName("vkb");
         this.advancedTexture.removeControl(idKeyboard);
         idKeyboard.dispose();
@@ -569,7 +602,7 @@ class Messages {
             ///no session. will continue in showModel2record when we will return "record"
         }
         else {
-            currentSession = new Session(theId);
+            currentSession = new Session(theId, experimentId);
         }
         return theId;
     }

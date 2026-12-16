@@ -63,9 +63,11 @@ The `/users` and `/model` routes use non-proxy Lambda integrations: the client s
 
 | Table | Partition key | Sort key | Content |
 |---|---|---|---|
-| `lego_users` | `user` (S) | `actionId` (S) | Action log. `user` is the participant ID followed by the part (for example `831examB`); `actionId` is a running number per session. Other attributes: `ActionType`, `ActionDetails`, `block`, `group`, `part`, `model`, `step`, `time`. Written by `saveUserAction` in `students.js` |
-| `lego_couples` | `ID` (S) | `startAutoColor` (S) | Participant record. `startAutoColor` is always `"NO"` in this experiment (other values are from an earlier one). Other attributes: `group`, `part1Time`, `part2Time`, `selectedTime`, `selectedBonus` |
+| `lego_users` | `user` (S) | `actionId` (S) | Action log. `user` is the participant ID followed by the part (for example `831examB`); `actionId` is a running number per session. Other attributes: `ActionType`, `ActionDetails`, `block`, `group`, `part`, `model`, `step`, `time`, `experimentId`. Written by `saveUserAction` in `students.js` |
+| `lego_couples` | `ID` (S) | `startAutoColor` (S) | Participant record. `startAutoColor` is always `"NO"` in this experiment (other values are from an earlier one). Other attributes: `group`, `experimentId`, `part1Time`, `part2Time`, `selectedTime`, `selectedBonus` |
 | `lego_recordModel` | `step` (S) | `modelName` (S) | Model recipes: per block, `type`, `color`, `srcPoint`, `destBlock`, `destPoint`, `rotation`. Read once at start-up with `myStep=ALL` |
+
+`experimentId` is typed by the participant next to the participant ID on the first screen (the experiment manager gives both). It is written only when the client sends it, so records from older clients, and from before this field existed, have no `experimentId`. The `POST /users` mapping template passes it as `experimentId`; `lego_users_data` also adds it to `lego_user_results` items when present.
 
 The name `lego_couples` comes from an earlier version of the experiment, in which participants worked in pairs.
 

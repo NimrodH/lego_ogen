@@ -16,7 +16,8 @@ async function saveUserAction(actionType, ActionDetails, actionId, block, model,
         'step': step,
         'time': time,
         'user': user + part,
-        'part': part
+        'part': part,
+        'experimentId': currentSession ? currentSession.experimentId : ""
     }
     var result = await postData(usersURL, bodyData);
     //console.log("saveUserAction: "+ actionType);
@@ -55,7 +56,7 @@ class Session {
     step
     */
 
-    constructor(id) {
+    constructor(id, experimentId = "") {
         const firstChar = id.charAt(0);
         if (firstChar == "9") {
             //id = id.slice(1);
@@ -63,6 +64,7 @@ class Session {
             //enforceTraining = false;
         }
         this.userId = id;
+        this.experimentId = experimentId;///given by the experiment manager, saved with each record
         var number;
 
         if (!(isNaN(id))) {
@@ -219,6 +221,7 @@ class Session {
             action: 'initUser',
             userId: this.userId,
             group: this.group,
+            experimentId: this.experimentId,
         };
         /// replaced WebSocket send with REST call
         await postDataFuncURL(coupleURL, initialData);
