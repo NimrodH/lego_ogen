@@ -19,7 +19,7 @@ No build step, package manager, linter or tests. Plain scripts share the global 
 
 - VS Code: launch configuration "Open index.html" (uses an absolute path).
 - Desktop testing: use ID `666` (ogenLow) or `667` (ogenHigh). They shorten the build to 6 steps and disable instruction enforcement.
-- **There is no test backend.** A local run, including 666/667, reads from and writes to the live AWS tables. `initUser` overwrites the existing record for that ID, so never test with a real participant's ID.
+- **There is no test backend.** A local run, including 666/667, reads from and writes to the live AWS tables. `initUser` overwrites the existing record for that experiment ID + participant ID, so never test with a real participant's IDs.
 
 ## Code map
 
@@ -49,8 +49,9 @@ Script order matters: `i18n.js`, `lego1.js`, `students.js`, `messages.js`, then 
 URLs are constants in `lego1.js`:
 
 - `tableURL`: recorded model steps (`lego_recordModel`).
-- `usersURL`: action log (`lego_users`); the stored user is `userId + part`. A new field needs a line in the `POST /users` mapping template too, then a stage redeploy.
+- `usersURL`: action log (`lego_users`); the stored user is `dbUserId + part`. A new field needs a line in the `POST /users` mapping template too, then a stage redeploy.
 - `coupleURL`: Lambda function URL for the per-participant record (group, times, bonus choice), matching `init_user.py`. Its table key is `ID` + `startAutoColor`, currently always `"NO"` on the client.
+- `Session.dbUserId` (`<experimentId>_<userId>`, e.g. `12_831`) is the ID in both tables' keys, so participant IDs can repeat across experiments. Every write must use it; use `userId` only for client logic (group, 666/667). Older records have the plain participant ID.
 - `experimentId` (typed on the first screen with the participant ID) is saved in `lego_couples` and every `lego_users` item. The Lambdas omit it when it is missing or empty, so old clients still work.
 
 The POST helpers do not await `fetch`, so awaiting them does not mean the data was saved.

@@ -903,7 +903,7 @@ class Messages {
 
         const initialData = {
             action: 'autoColorClick',
-            userId: currentSession.userId,
+            userId: currentSession.dbUserId,
             startAutoColor: "NO",
             selectedTime: theTime,
             selectedBonus: theBonus

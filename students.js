@@ -91,13 +91,20 @@ class Session {
         addEventListener("reportClick", this.handleReportClick.bind(this));
     }
 
+    ///the user ID as saved in the database keys (lego_couples.ID, start of lego_users.user):
+    ///"<experimentId>_<userId>", so the same participant ID can be used in different experiments.
+    ///every write must use it; use userId for anything else (group, test IDs 666/667)
+    get dbUserId() {
+        return this.experimentId ? this.experimentId + "_" + this.userId : this.userId;
+    }
+
     handleReportClick = (e) => {
         //console.log('Event received:');
         //console.log(e);
         if (this.part !== "learning" && currentModel) {
             let modelMx = currentModel.metadata.modelTitle;
             if (e.detail.action != "connect") { ///connect handle seperatly in 
-                saveUserAction(e.detail.action, e.detail.details, this.actionId++, e.detail.newElement.name, modelMx, currentModel.metadata.numOfBlocks + 1, Date.now(), this.userId, this.group, this.part)
+                saveUserAction(e.detail.action, e.detail.details, this.actionId++, e.detail.newElement.name, modelMx, currentModel.metadata.numOfBlocks + 1, Date.now(), this.dbUserId, this.group, this.part)
             }
         }
         // Handle the event
@@ -219,7 +226,7 @@ class Session {
         ///add record for user including its connectionId
         const initialData = {
             action: 'initUser',
-            userId: this.userId,
+            userId: this.dbUserId,
             group: this.group,
             experimentId: this.experimentId,
         };
@@ -234,7 +241,7 @@ class Session {
         console.log("in updateBuySellTime")
         const initialData = {
             action: 'offerSeconds',
-            userId: this.userId,
+            userId: this.dbUserId,
             secondsOffered: secondsOffered,
             startAutoColor: this.startAutoColor,
             part1Time: this.timeOfPart1
@@ -251,7 +258,7 @@ class Session {
             console.log("in whichPart == 1")
             initialData = {
                 action: 'update1Time',
-                userId: this.userId,
+                userId: this.dbUserId,
                 part1Time: partTime,
                 startAutoColor: this.startAutoColor
             }
@@ -259,7 +266,7 @@ class Session {
             console.log("in whichPart == 2")
             initialData = {
                 action: 'update2Time',
-                userId: this.userId,
+                userId: this.dbUserId,
                 part2Time: partTime,
                 startAutoColor: this.startAutoColor
             };
@@ -381,7 +388,7 @@ class Session {
         reportClick(action, details, newElement) {
             if (currentModel) {
                 let modelMx = currentModel.metadata.modelTitle;
-                saveUserAction(action, details, this.actionId++, newElement.name, modelMx, currentModel.metadata.numOfBlocks + 1, Date.now(), this.userId, this.group, this.part)
+                saveUserAction(action, details, this.actionId++, newElement.name, modelMx, currentModel.metadata.numOfBlocks + 1, Date.now(), this.dbUserId, this.group, this.part)
             }
         }
     */
@@ -500,7 +507,7 @@ class Session {
             if (this.group == "A" || this.group == "B" || this.group == "C" || this.group == "ogenLow" || this.group == "ogenHigh") {
                 //let mName;
                 let modelMx = currentModel.metadata.modelTitle;
-                saveUserAction("connect", "CORRECT", this.actionId++, typeName, modelMx, step, Date.now(), this.userId, this.group, this.part);
+                saveUserAction("connect", "CORRECT", this.actionId++, typeName, modelMx, step, Date.now(), this.dbUserId, this.group, this.part);
                 //console.log("this.connectedStage: " + this.connectedStage);
                 //console.log(this.modelInConnectedStage.length + 1);
                 this.askToDoNextBlock(step); ///moved to function
@@ -515,7 +522,7 @@ class Session {
             let mName = currentModel.metadata.modelName;
             this.doFbMessage(msg, "textures/" + mName + step + ".JPG");
             let modelMx = currentModel.metadata.modelTitle;
-            saveUserAction("connect", "WRONG: " + wrongItems.toString(), this.actionId++, typeName, modelMx, step, Date.now(), this.userId, this.group, this.part);
+            saveUserAction("connect", "WRONG: " + wrongItems.toString(), this.actionId++, typeName, modelMx, step, Date.now(), this.dbUserId, this.group, this.part);
             let addButton = (near.children).filter(b => b.name == "connect")[0];
             let delButton = (near.children).filter(b => b.name == "delete")[0];
             addButton.isVisible = false;

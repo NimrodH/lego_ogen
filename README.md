@@ -28,7 +28,7 @@ A valid participant ID contains digits only (`0`-`9`), with no spaces, letters, 
 | `ogenLow` | Digits only, even number (last digit 0, 2, 4, 6 or 8) | `^[0-9]*[02468]$` | 100, 830 |
 | `ogenHigh` | Digits only, odd number (last digit 1, 3, 5, 7 or 9) | `^[0-9]*[13579]$` | 101, 831 |
 
-Any other entry shows an error on the green screen and the participant cannot continue, except the special entries below. IDs are not checked against a list of participants. Use each ID once: starting the experiment with an ID that was already used overwrites that participant's record.
+Any other entry shows an error on the green screen and the participant cannot continue, except the special entries below. IDs are not checked against a list of participants. Use each participant ID once per experiment ID: starting again with the same pair overwrites that participant's record. The same participant ID can be used under different experiment IDs.
 
 ## What each group does
 
@@ -77,11 +77,13 @@ The `/users` and `/model` routes use non-proxy Lambda integrations: the client s
 
 | Table | Partition key | Sort key | Content |
 |---|---|---|---|
-| `lego_users` | `user` (S) | `actionId` (S) | Action log. `user` is the participant ID followed by the part (for example `831examB`); `actionId` is a running number per session. Other attributes: `ActionType`, `ActionDetails`, `block`, `group`, `part`, `model`, `step`, `time`, `experimentId`. Written by `saveUserAction` in `students.js` |
-| `lego_couples` | `ID` (S) | `startAutoColor` (S) | Participant record. `startAutoColor` is always `"NO"` in this experiment (other values are from an earlier one). Other attributes: `group`, `experimentId`, `part1Time`, `part2Time`, `selectedTime`, `selectedBonus` |
+| `lego_users` | `user` (S) | `actionId` (S) | Action log. `user` is `<experimentId>_<participant ID>` followed by the part (for example `12_831examB`); `actionId` is a running number per session. Other attributes: `ActionType`, `ActionDetails`, `block`, `group`, `part`, `model`, `step`, `time`, `experimentId`. Written by `saveUserAction` in `students.js` |
+| `lego_couples` | `ID` (S) | `startAutoColor` (S) | Participant record. `ID` is `<experimentId>_<participant ID>` (for example `12_831`). `startAutoColor` is always `"NO"` in this experiment (other values are from an earlier one). Other attributes: `group`, `experimentId`, `part1Time`, `part2Time`, `selectedTime`, `selectedBonus` |
 | `lego_recordModel` | `step` (S) | `modelName` (S) | Model recipes: per block, `type`, `color`, `srcPoint`, `destBlock`, `destPoint`, `rotation`. Read once at start-up with `myStep=ALL` |
 
 `experimentId` is typed by the participant next to the participant ID on the first screen (the experiment manager gives both). It is written only when the client sends it, so records from older clients, and from before this field existed, have no `experimentId`. The `POST /users` mapping template passes it as `experimentId`; `lego_users_data` also adds it to `lego_user_results` items when present.
+
+The experiment ID is part of the key values because DynamoDB cannot change the key of an existing table. The client builds the combined ID in one place, `Session.dbUserId` in `students.js`. Records from before this change have only the participant ID (`831`, `831examB`).
 
 The name `lego_couples` comes from an earlier version of the experiment, in which participants worked in pairs.
 
@@ -89,7 +91,7 @@ The name `lego_couples` comes from an earlier version of the experiment, in whic
 
 The function URL takes a JSON body with `action`, `userId` and optionally `startAutoColor` (default `"NO"`):
 
-- `action: "initUser"` (from `Session.initUser`) puts a new item with `ID`, `startAutoColor` and `group`. **It overwrites any existing item with the same ID**, which is why each ID must be used only once.
+- `action: "initUser"` (from `Session.initUser`) puts a new item with `ID`, `startAutoColor` and `group`. **It overwrites any existing item with the same ID**, which is why each participant ID must be used only once per experiment ID.
 - Any other `action` updates the existing item, setting every other body field as an attribute. The client uses `update1Time` (`part1Time`), `update2Time` (`part2Time`) and `autoColorClick` (`selectedTime`, `selectedBonus`, sent when the participant confirms the time and bonus). The `action` value itself is not stored.
 
 ### Lambda sources in this repository
