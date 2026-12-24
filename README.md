@@ -96,16 +96,13 @@ The function URL takes a JSON body with `action`, `userId` and optionally `start
 
 ### Lambda sources in this repository
 
-The folder `server's lambdas/` holds copies of Lambda sources. They are not deployed by pushing; changes must be made in the AWS console (or deployed separately). The deployed code may differ from these copies.
+The folder [`server_backup/`](server_backup/README.md) holds copies of the four Lambdas this client uses, as they ran in AWS on 2026-12-24, with the table structures and the API mapping templates. They are not deployed by pushing; changes must be made in the AWS console (or deployed separately), and then copied here.
 
-| File | Deployed function | Status |
+| File in `server_backup/lambdas/` | Deployed function | Called by |
 |---|---|---|
-| `init_user.py` | `initUser` | In use (`coupleURL`) |
-| `lego_user_data.mjs` | `lego_users_data` | In use (`POST /users`) |
-| `lego_API2DB.js` | `lego_api2db` | In use (`GET /model`) |
-| `lego_recordModel.mjs` | `lego_recordModel` | In use (`POST /model`) |
-| `lego_users.mjs` | `lego_users` | Not connected to any route; same purpose as `lego_users_data` |
-| `lego_getCouple.py` | `lego_getCouple` | Not called by this client (`GET /couple` on `logorest`, reads `lego_couples`) |
-| `lego_update_time.mjs`, `lego_send_message.*`, `lego_connect.mjs`, `lego_disconnect.py`, `lego_reConnect.py`, `lego_ping.py` | `lego_update_time`, `lego_send_message`, `logo_connect`, `lego_disconnect`, `lego_reConnect`, `lego_ping` | From the earlier pairs version, which used the WebSocket API `lego_Couples` (`8j2tm9v9f1`). Not called by this client |
+| `initUser.py` | `initUser` | `coupleURL` |
+| `lego_users_data.js` | `lego_users_data` | `POST /users` |
+| `lego_api2db.js` | `lego_api2db` | `GET /model` |
+| `lego_recordModel.js` | `lego_recordModel` | `POST /model` |
 
 The AWS account also holds tables and functions of other projects (`cs_*`, `CSTP*` and others) and older lego tables (`lego_user_results`, `modelStep`, `modelStagesTable`). This experiment does not use them.
