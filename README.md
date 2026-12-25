@@ -60,6 +60,10 @@ Participants are told that the bonus follows the time they chose, even if they f
 
 Test runs also write to the live database. `record` and `takePics` are case-sensitive, and with any experiment ID other than `777` they show the same error as an invalid ID.
 
+## Recording a model
+
+The steps for recording or changing a model (for researchers) are in [record_model.MD](https://github.com/NimrodH/legoBuyCellCollor/blob/master/record_model.MD), in the `legoBuyCellCollor` project. All the LEGO programs share the recorded models.
+
 ## Backend: AWS Lambda and DynamoDB
 
 Everything runs in AWS region `us-east-1`. The client calls three endpoints, whose URLs are constants at the top of `lego1.js`. Each endpoint runs one Lambda function, and each function reads or writes one DynamoDB table. There is no separate test backend: test runs (`666`, `667`) and `record` use the same tables as real participants.
