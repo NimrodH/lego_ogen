@@ -48,7 +48,7 @@ Script order matters: `i18n.js`, `lego1.js`, `students.js`, `messages.js`, then 
 
 URLs are constants in `lego1.js`:
 
-- `tableURL`: recorded model steps (`lego_recordModel`).
+- `tableURL`: recorded model steps (`lego_recordModel`). Saving (`POST /model`) is blocked in AWS and the API has request limits: see "Protection" in `server_backup/README.md`.
 - `usersURL`: action log (`lego_users`); the stored user is `dbUserId + part`. A new field needs a line in the `POST /users` mapping template too, then a stage redeploy.
 - `coupleURL`: Lambda function URL for the per-participant record (group, times, bonus choice), matching `server_backup/lambdas/initUser.py`. Its table key is `ID` + `startAutoColor`, currently always `"NO"` on the client.
 - `Session.dbUserId` (`<experimentId>_<userId>`, e.g. `12_831`) is the ID in both tables' keys, so participant IDs can repeat across experiments. Every write must use it; use `userId` only for client logic (group, 666/667). Older records have the plain participant ID.

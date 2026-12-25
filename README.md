@@ -55,7 +55,7 @@ Participants are told that the bonus follows the time they chose, even if they f
 |---|---|
 | `666` | Test run in `ogenLow`: 6 steps in total (3 per part), and instructions can be skipped |
 | `667` | Test run in `ogenHigh`: same shortening as `666` |
-| `record` | Record a new model (researchers only, needs a physical keyboard). Works only with experiment ID `777`. Saving writes to the live model table |
+| `record` | Record a new model (researchers only, needs a physical keyboard). Works only with experiment ID `777`. Saving writes to the live model table. **Save is blocked in AWS** and fails without a message: see [Protection](server_backup/README.md#protection-set-in-aws-on-2026-12-25) |
 | `takePics` | Prepare step pictures (researchers only, needs a physical keyboard). Works only with experiment ID `777`. Currently not working |
 
 Test runs also write to the live database. `record` and `takePics` are case-sensitive, and with any experiment ID other than `777` they show the same error as an invalid ID.
@@ -69,7 +69,7 @@ Everything runs in AWS region `us-east-1`. The client calls three endpoints, who
 | `usersURL` | API Gateway REST API `logorest` (`9ewp86ps3e`), stage `development`, `POST /users` | `lego_users_data` (Node.js) | `lego_users` | Action log: one item per click or connect |
 | `coupleURL` | Lambda function URL (no auth, CORS) | `initUser` (Python) | `lego_couples` | One record per participant: group, part times, chosen time and bonus |
 | `tableURL` | `logorest`, `GET /model` | `lego_api2db` (Node.js) | `lego_recordModel` | Load all recorded model steps when the scene starts |
-| `tableURL` | `logorest`, `POST /model` | `lego_recordModel` (Node.js) | `lego_recordModel` | Save a recorded model (`record` mode only) |
+| `tableURL` | `logorest`, `POST /model` | `lego_recordModel` (Node.js) | `lego_recordModel` | Save a recorded model (`record` mode only). **Blocked in AWS** |
 
 The `/users` and `/model` routes use non-proxy Lambda integrations: the client sends the fields as URL query parameters (`postData`/`getData` in `index.html`), and API Gateway passes them to the function as the event. `coupleURL` gets a JSON body (`postDataFuncURL`). None of the POST helpers await `fetch`, so the client does not know whether a write succeeded.
 
